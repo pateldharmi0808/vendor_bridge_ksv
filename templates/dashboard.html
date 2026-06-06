@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block topbar_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Welcome, {{ session.get('user_name','User').split(' ')[0] }} 👋</div>
+    <div class="page-sub">Here's what needs your attention today</div>
+  </div>
+  <div class="action-row">
+    <a href="/rfq" class="btn btn-outline btn-sm">+ New RFQ</a>
+    <a href="/vendors" class="btn btn-primary btn-sm">+ Add Vendor</a>
+  </div>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:20px">
+  <div class="metric-card">
+    <div class="metric-icon mi-amber">⚡</div>
+    <div class="metric-label">Pending Approvals</div>
+    <div class="metric-value" style="color:var(--amber)">{{ counts.pending_approvals }}</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-icon mi-blue">◷</div>
+    <div class="metric-label">Active RFQs</div>
+    <div class="metric-value" style="color:var(--blue)">{{ counts.active_rfqs }}</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-icon mi-green">◻</div>
+    <div class="metric-label">Purchase Orders</div>
+    <div class="metric-value" style="color:var(--green)">{{ counts.purchase_orders }}</div>
+  </div>
+  <div class="metric-card">
+    <div class="metric-icon mi-purple">◈</div>
+    <div class="metric-label">Total Vendors</div>
+    <div class="metric-value" style="color:var(--purple)">{{ counts.total_vendors }}</div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <span style="font-weight:600;font-size:14px">Recent Purchase Orders</span>
+      <a href="/purchase_orders" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    {% if recent_pos %}
+    <table>
+      <thead><tr><th>PO Number</th><th>Vendor</th><th>Amount</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for po in recent_pos %}
+      <tr>
+        <td><span class="name">{{ po.po_number }}</span></td>
+        <td>{{ po.vendor_name }}</td>
+        <td>₹{{ "{:,.0f}".format(po.amount) }}</td>
+        <td>
+          {% if po.status=='Delivered' %}<span class="badge badge-green">Delivered</span>
+          {% elif po.status=='Shipped' %}<span class="badge badge-blue">Shipped</span>
+          {% elif po.status=='Pending' %}<span class="badge badge-amber">Pending</span>
+          {% else %}<span class="badge badge-gray">{{ po.status }}</span>{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:30px 0;color:var(--text3)">
+      <div style="font-size:28px;margin-bottom:8px">◻</div>
+      <div style="font-size:13px">No purchase orders yet</div>
+      <a href="/purchase_orders" class="btn btn-outline btn-sm" style="margin-top:10px">Create First PO</a>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <span style="font-weight:600;font-size:14px">Pending Approvals</span>
+      <a href="/approvals" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    {% if pending_approvals %}
+    <div class="timeline">
+      {% for a in pending_approvals %}
+      <div class="tl-item">
+        <div class="tl-dot dot-amber"></div>
+        <div class="tl-line"></div>
+        <div>
+          <div class="tl-text"><b>{{ a.ref_label }}</b></div>
+          <div class="tl-time">₹{{ "{:,.0f}".format(a.amount) }} · {{ a.vendor }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:30px 0;color:var(--text3)">
+      <div style="font-size:28px;margin-bottom:8px">✓</div>
+      <div style="font-size:13px">No pending approvals</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:16px">
+  <div class="card">
+    <div style="font-weight:600;font-size:14px;margin-bottom:14px">Spending by Category</div>
+    {% if cat_spend %}
+    <div style="display:flex;flex-direction:column;gap:12px">
+      {% set colors = ['blue','green','amber','purple','red','teal'] %}
+      {% set max_val = cat_spend[0].total if cat_spend else 1 %}
+      {% for cat in cat_spend %}
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px"><span>{{ cat.category or 'Other' }}</span><span style="color:var(--{{ colors[loop.index0 % colors|length] }})">₹{{ "{:,.0f}".format(cat.total) }}</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:{{ (cat.total / max_val * 100)|int }}%;background:var(--{{ colors[loop.index0 % colors|length] }})"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:30px 0;color:var(--text3)">
+      <div style="font-size:28px;margin-bottom:8px">↑</div>
+      <div style="font-size:13px">No spending data yet</div>
+      <div style="font-size:11px;margin-top:4px">Create purchase orders to track spending</div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="card">
+    <div style="font-weight:600;font-size:14px;margin-bottom:14px">Quick Actions</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <a href="/rfq" class="btn btn-outline" style="justify-content:flex-start;width:100%">◷ Create New RFQ</a>
+      <a href="/vendors" class="btn btn-outline" style="justify-content:flex-start;width:100%">◈ Register New Vendor</a>
+      <a href="/compare" class="btn btn-outline" style="justify-content:flex-start;width:100%">⊟ Compare Quotations</a>
+      <a href="/invoices" class="btn btn-outline" style="justify-content:flex-start;width:100%">✦ Generate Invoice</a>
+      <a href="/reports" class="btn btn-outline" style="justify-content:flex-start;width:100%">↑ View Reports</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

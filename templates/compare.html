@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block topbar_title %}Quotation Comparison{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Quotation Comparison</div>
+    <div class="page-sub">{% if selected_rfq %}{{ selected_rfq.rfq_id }} — {{ selected_rfq.title }}{% else %}Select an RFQ to compare{% endif %}</div>
+  </div>
+  <a href="/approvals" class="btn btn-primary">Proceed to Approval →</a>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <form method="get" style="display:flex;gap:10px;margin-bottom:16px">
+    <select name="rfq_id" style="width:auto;padding:8px 12px" onchange="this.form.submit()">
+      {% for r in active_rfqs %}
+      <option value="{{ r.id }}" {% if selected_rfq and selected_rfq.id==r.id %}selected{% endif %}>{{ r.rfq_id }} — {{ r.title }}</option>
+      {% endfor %}
+    </select>
+  </form>
+
+  {% if quotes %}
+  <div class="table-wrap">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>Criteria</th>
+          {% for q in quotes %}
+          <th style="text-align:center">{{ q.vendor_name }}<br><span style="color:var(--text3);font-size:10px">⭐ {{ q.rating }} · {{ q.city }}</span></th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:var(--text3)">Base Price</td>
+          {% for q in quotes %}
+          <td class="{{ 'lowest' if loop.first else '' }}" style="text-align:center">
+            ₹{{ "{:,.0f}".format(q.total_price) }}{% if loop.first %} 🏆{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td style="color:var(--text3)">GST (18%)</td>
+          {% for q in quotes %}
+          <td style="text-align:center">₹{{ "{:,.0f}".format(q.total_price * 0.18) }}</td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td style="color:var(--text3)">Total (incl. GST)</td>
+          {% for q in quotes %}
+          <td class="{{ 'lowest' if loop.first else '' }}" style="text-align:center">
+            ₹{{ "{:,.0f}".format(q.total_price * 1.18) }}{% if loop.first %} 🏆{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td style="color:var(--text3)">Delivery (days)</td>
+          {% set min_del = quotes | map(attribute='delivery_days') | min %}
+          {% for q in quotes %}
+          <td class="{{ 'lowest' if q.delivery_days==min_del else '' }}" style="text-align:center">
+            {{ q.delivery_days }}{% if q.delivery_days==min_del %} 🏆{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td style="color:var(--text3)">Vendor Rating</td>
+          {% set max_rating = quotes | map(attribute='rating') | max %}
+          {% for q in quotes %}
+          <td class="{{ 'lowest' if q.rating==max_rating else '' }}" style="text-align:center">
+            ⭐ {{ q.rating }}{% if q.rating==max_rating %} 🏆{% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+        <tr>
+          <td></td>
+          {% for q in quotes %}
+          <td style="text-align:center">
+            {% if loop.first %}
+            <button class="btn btn-success btn-sm">✓ Select</button>
+            {% else %}
+            <button class="btn btn-outline btn-sm">Select</button>
+            {% endif %}
+          </td>
+          {% endfor %}
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  {% if quotes %}
+  <div class="card card-sm" style="background:var(--green3);border-color:var(--green);margin-top:16px">
+    <div style="font-size:13px;color:var(--green);font-weight:500">
+      💡 Recommendation: {{ quotes[0].vendor_name }} offers the lowest total price (₹{{ "{:,.0f}".format(quotes[0].total_price * 1.18) }}) with a vendor rating of {{ quotes[0].rating }}★.
+    </div>
+  </div>
+  {% endif %}
+  {% else %}
+  <div style="text-align:center;padding:40px 20px;color:var(--text3)">
+    <div style="font-size:36px;margin-bottom:12px">⊟</div>
+    <div style="font-size:14px">No submitted quotations for this RFQ yet.</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

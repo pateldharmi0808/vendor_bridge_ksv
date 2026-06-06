@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — VendorBridge</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⬡</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0f1117; --bg2: #161b27; --bg3: #1e2535; --bg4: #252d3f;
+      --border: #2a3347; --blue: #4f8ef7; --blue2: #3a7ae8;
+      --green: #36c98e; --amber: #f5a623; --red: #e85c5c;
+      --text: #e8edf5; --text2: #8b96a8; --text3: #5a6378;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ───── LEFT FORM PANEL ───── */
+    .form-panel {
+      width: 50%;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.5rem 2rem;
+      background: var(--bg);
+      position: relative;
+      overflow-y: auto;
+      order: 1;
+    }
+
+    .form-wrapper {
+      width: 100%;
+      max-width: 440px;
+      animation: fadeSlideUp 0.8s ease-out 0.15s both;
+    }
+
+    /* Flash messages */
+    .flash-msg {
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      animation: fadeSlideDown 0.4s ease-out;
+      border: 1px solid;
+    }
+    .flash-success {
+      background: rgba(54,201,142,0.08);
+      border-color: rgba(54,201,142,0.2);
+      color: var(--green);
+    }
+    .flash-error, .flash-danger {
+      background: rgba(232,92,92,0.08);
+      border-color: rgba(232,92,92,0.2);
+      color: var(--red);
+    }
+    .flash-warning {
+      background: rgba(245,166,35,0.08);
+      border-color: rgba(245,166,35,0.2);
+      color: var(--amber);
+    }
+    .flash-info {
+      background: rgba(79,142,247,0.08);
+      border-color: rgba(79,142,247,0.2);
+      color: var(--blue);
+    }
+
+    .form-heading {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+    .form-subheading {
+      color: var(--text2);
+      font-size: 0.95rem;
+      margin-bottom: 1.75rem;
+      font-weight: 300;
+    }
+
+    /* Input groups */
+    .input-group {
+      position: relative;
+      margin-bottom: 1.1rem;
+    }
+    .input-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text2);
+      margin-bottom: 0.4rem;
+      letter-spacing: 0.02em;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text3);
+      font-size: 1rem;
+      pointer-events: none;
+      transition: color 0.3s;
+      display: flex;
+      align-items: center;
+    }
+    .input-wrap input {
+      width: 100%;
+      padding: 0.78rem 1rem 0.78rem 2.75rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+    }
+    .input-wrap input::placeholder {
+      color: var(--text3);
+      font-weight: 300;
+    }
+    .input-wrap input:hover { border-color: #3a4560; }
+    .input-wrap input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(79,142,247,0.1);
+      background: var(--bg3);
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--text3);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      transition: color 0.3s;
+    }
+    .toggle-pw:hover { color: var(--text2); }
+
+    /* Checkbox row */
+    .form-options {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 1.4rem;
+      font-size: 0.85rem;
+    }
+    .checkbox-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      color: var(--text2);
+      line-height: 1.4;
+    }
+    .checkbox-wrap input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      background: var(--bg2);
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.3s, background 0.3s;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .checkbox-wrap input[type="checkbox"]:checked {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+    .checkbox-wrap input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      left: 5px; top: 2px;
+      width: 5px; height: 9px;
+      border: solid #fff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    .checkbox-wrap a {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .checkbox-wrap a:hover { text-decoration: underline; }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%;
+      padding: 0.85rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue2) 100%);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.3s;
+      letter-spacing: 0.02em;
+    }
+    .btn-submit::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(79,142,247,0.3);
+    }
+    .btn-submit:hover::before { opacity: 1; }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit .btn-text { position: relative; z-index: 1; }
+
+    /* Bottom link */
+    .form-footer {
+      text-align: center;
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+      color: var(--text2);
+    }
+    .form-footer a {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+    .form-footer a:hover { color: #6ea4ff; }
+
+    /* Subtle glow */
+    .form-panel::before {
+      content: '';
+      position: absolute;
+      bottom: -100px; left: -100px;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(54,201,142,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Password strength indicator */
+    .pw-strength {
+      height: 3px;
+      border-radius: 3px;
+      margin-top: 0.5rem;
+      background: var(--bg4);
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .pw-strength.visible { opacity: 1; }
+    .pw-strength-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 3px;
+      transition: width 0.4s, background 0.4s;
+    }
+
+    /* Mobile logo */
+    .mobile-logo {
+      display: none;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      margin-bottom: 1.75rem;
+      text-align: center;
+    }
+    .mobile-logo span { color: var(--blue); margin-right: 0.3rem; }
+
+    /* ───── RIGHT DECORATIVE PANEL ───── */
+    .deco-panel {
+      position: relative;
+      width: 50%;
+      min-height: 100vh;
+      background: linear-gradient(200deg, #0a0e1a 0%, #0e1628 30%, #132040 60%, #0f1117 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem;
+      overflow: hidden;
+      order: 2;
+    }
+
+    /* Grid background */
+    .deco-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(54,201,142,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(54,201,142,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    /* Animated shapes */
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.08;
+      animation: floatShape 20s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .shape--1 {
+      width: 300px; height: 300px;
+      background: var(--green);
+      top: -50px; right: -60px;
+      animation-duration: 24s;
+    }
+    .shape--2 {
+      width: 240px; height: 240px;
+      background: var(--blue);
+      bottom: 5%; left: -30px;
+      animation-duration: 20s;
+      animation-delay: -5s;
+    }
+    .shape--3 {
+      width: 160px; height: 160px;
+      background: var(--amber);
+      top: 35%; right: 20%;
+      animation-duration: 22s;
+      animation-delay: -9s;
+    }
+    .shape--4 {
+      width: 110px; height: 110px;
+      background: var(--green);
+      bottom: 25%; right: 15%;
+      animation-duration: 17s;
+      animation-delay: -3s;
+      border-radius: 30%;
+    }
+    .shape--5 {
+      width: 80px; height: 80px;
+      background: var(--blue2);
+      top: 18%; left: 15%;
+      animation-duration: 21s;
+      animation-delay: -7s;
+      border-radius: 40%;
+    }
+    .shape--hex {
+      width: 220px; height: 220px;
+      background: transparent;
+      border: 2px solid rgba(54,201,142,0.1);
+      bottom: 15%; left: 15%;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      border-radius: 0;
+      opacity: 1;
+      animation: rotateHex 35s linear infinite reverse;
+    }
+
+    @keyframes floatShape {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25%      { transform: translate(-25px, 35px) scale(1.04); }
+      50%      { transform: translate(20px, -25px) scale(0.96); }
+      75%      { transform: translate(-15px, -30px) scale(1.03); }
+    }
+    @keyframes rotateHex {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    .deco-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 440px;
+      animation: fadeSlideUp 0.8s ease-out both;
+    }
+
+    .deco-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 1rem;
+      text-decoration: none;
+      display: inline-block;
+      transition: opacity 0.3s;
+    }
+    .deco-logo:hover { opacity: 0.85; }
+    .deco-logo span { color: var(--green); margin-right: 0.4rem; font-size: 2.4rem; }
+
+    .deco-tagline {
+      font-size: 1.1rem;
+      color: var(--text2);
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+      font-weight: 300;
+    }
+
+    /* Stats cards */
+    .deco-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    .stat-card {
+      padding: 1.2rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(54,201,142,0.08);
+      border-radius: 14px;
+      backdrop-filter: blur(6px);
+      text-align: center;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .stat-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(54,201,142,0.2);
+    }
+    .stat-number {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+    .stat-number--blue  { color: var(--blue); }
+    .stat-number--green { color: var(--green); }
+    .stat-number--amber { color: var(--amber); }
+    .stat-number--text  { color: var(--text); }
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text3);
+      line-height: 1.3;
+    }
+
+    /* Testimonial */
+    .deco-testimonial {
+      margin-top: 2rem;
+      padding: 1.2rem 1.4rem;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(79,142,247,0.08);
+      border-radius: 14px;
+      text-align: left;
+    }
+    .deco-testimonial p {
+      font-size: 0.88rem;
+      color: var(--text2);
+      font-style: italic;
+      line-height: 1.6;
+      margin-bottom: 0.75rem;
+    }
+    .deco-testimonial .author {
+      font-size: 0.8rem;
+      color: var(--text3);
+      font-style: normal;
+    }
+    .deco-testimonial .author strong {
+      color: var(--text2);
+      font-weight: 600;
+    }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ───── RESPONSIVE ───── */
+    @media (max-width: 900px) {
+      .deco-panel { display: none; }
+      .form-panel { width: 100%; }
+      .mobile-logo { display: block; }
+    }
+    @media (max-width: 480px) {
+      .form-panel { padding: 2rem 1.25rem; }
+      .form-heading { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ───── LEFT FORM PANEL ───── -->
+  <div class="form-panel">
+    <div class="form-wrapper">
+      <a href="/" class="mobile-logo"><span>⬡</span>VendorBridge</a>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, msg in messages %}
+          <div class="flash-msg flash-{{ category }}">{{ msg }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <h1 class="form-heading">Create Account</h1>
+      <p class="form-subheading">Join VendorBridge today</p>
+
+      <form method="POST" action="/signup" novalidate>
+        <div class="input-group">
+          <label for="name">Full Name</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </span>
+            <input type="text" id="name" name="name" placeholder="John Doe" required autocomplete="name">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="email">Email Address</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </span>
+            <input type="email" id="email" name="email" placeholder="you@company.com" required autocomplete="email">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input type="password" id="password" name="password" placeholder="Create a strong password" required autocomplete="new-password">
+            <button type="button" class="toggle-pw" data-target="password" aria-label="Toggle password visibility">
+              <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>
+            </button>
+          </div>
+          <div class="pw-strength" id="pwStrength">
+            <div class="pw-strength-bar" id="pwStrengthBar"></div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="confirm_password">Confirm Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <input type="password" id="confirm_password" name="confirm_password" placeholder="Re-enter your password" required autocomplete="new-password">
+            <button type="button" class="toggle-pw" data-target="confirm_password" aria-label="Toggle password visibility">
+              <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-options">
+          <label class="checkbox-wrap">
+            <input type="checkbox" name="terms" required>
+            <span>I agree to the <a href="#">Terms &amp; Conditions</a></span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-submit">
+          <span class="btn-text">Create Account</span>
+        </button>
+      </form>
+
+      <p class="form-footer">
+        Already have an account? <a href="/login">Log In</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ───── RIGHT DECORATIVE PANEL ───── -->
+  <div class="deco-panel">
+    <div class="shape shape--1"></div>
+    <div class="shape shape--2"></div>
+    <div class="shape shape--3"></div>
+    <div class="shape shape--4"></div>
+    <div class="shape shape--5"></div>
+    <div class="shape shape--hex"></div>
+
+    <div class="deco-content">
+      <a href="/" class="deco-logo"><span>⬡</span>VendorBridge</a>
+      <p class="deco-tagline">
+        Join thousands of businesses already transforming their vendor management with VendorBridge.
+      </p>
+
+      <div class="deco-stats">
+        <div class="stat-card">
+          <div class="stat-number stat-number--blue">2,500+</div>
+          <div class="stat-label">Active Companies</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number stat-number--green">$4.2B</div>
+          <div class="stat-label">Transactions Processed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number stat-number--amber">99.9%</div>
+          <div class="stat-label">Uptime SLA</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number stat-number--text">35%</div>
+          <div class="stat-label">Avg Cost Reduction</div>
+        </div>
+      </div>
+
+      <div class="deco-testimonial">
+        <p>"VendorBridge completely transformed how we manage our supplier relationships. The automation alone saved us 20 hours a week."</p>
+        <div class="author"><strong>Sarah Chen</strong> — VP Operations, TechCorp</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ── Password Toggle ── */
+    document.querySelectorAll('.toggle-pw').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.target);
+        const isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        btn.querySelector('.eye-open').style.display = isPassword ? 'none' : 'block';
+        btn.querySelector('.eye-closed').style.display = isPassword ? 'block' : 'none';
+      });
+    });
+
+    /* ── Focus colour for input icons ── */
+    document.querySelectorAll('.input-wrap input').forEach(input => {
+      const icon = input.closest('.input-wrap').querySelector('.input-icon');
+      input.addEventListener('focus', () => icon.style.color = '#4f8ef7');
+      input.addEventListener('blur',  () => icon.style.color = '');
+    });
+
+    /* ── Password Strength Meter ── */
+    const pwInput = document.getElementById('password');
+    const pwStrength = document.getElementById('pwStrength');
+    const pwBar = document.getElementById('pwStrengthBar');
+
+    pwInput.addEventListener('input', () => {
+      const val = pwInput.value;
+      if (!val) { pwStrength.classList.remove('visible'); return; }
+      pwStrength.classList.add('visible');
+
+      let score = 0;
+      if (val.length >= 6) score++;
+      if (val.length >= 10) score++;
+      if (/[A-Z]/.test(val)) score++;
+      if (/[0-9]/.test(val)) score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      const pct = Math.min(score / 5 * 100, 100);
+      pwBar.style.width = pct + '%';
+
+      if (pct <= 30)      pwBar.style.background = '#e85c5c';
+      else if (pct <= 60) pwBar.style.background = '#f5a623';
+      else                pwBar.style.background = '#36c98e';
+    });
+
+    /* ── Confirm Password Visual Match ── */
+    const confirmInput = document.getElementById('confirm_password');
+    confirmInput.addEventListener('input', () => {
+      if (!confirmInput.value) {
+        confirmInput.style.borderColor = '';
+        return;
+      }
+      confirmInput.style.borderColor =
+        confirmInput.value === pwInput.value ? '#36c98e' : '#e85c5c';
+    });
+
+    /* ── Auto-dismiss flash messages ── */
+    document.querySelectorAll('.flash-msg').forEach(el => {
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.4s, transform 0.4s';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 400);
+      }, 5000);
+    });
+  </script>
+</body>
+</html>

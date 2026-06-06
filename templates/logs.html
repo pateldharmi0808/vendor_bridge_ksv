@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block topbar_title %}Activity Logs{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-title">Activity Logs & Notifications</div><div class="page-sub">Real-time procurement activity tracking</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div style="font-weight:600;font-size:14px;margin-bottom:14px">Recent Activity</div>
+    <div class="timeline">
+      {% set colors = ['green','blue','amber','purple','red','green','blue'] %}
+      {% for log in logs[:7] %}
+      <div class="tl-item">
+        <div class="tl-dot" style="background:var(--{{ colors[loop.index0 % colors|length] }})"></div>
+        <div class="tl-line"></div>
+        <div>
+          <div class="tl-text"><b>{{ log.action }}</b> by {{ log.user }}</div>
+          <div class="tl-time">{{ log.module }} · {{ log.ts[:16] }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="font-weight:600;font-size:14px;margin-bottom:14px">Notifications</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        {% for n in notifs %}
+        <div class="card-sm" style="border-left:3px solid var(--{{ n.color }})">
+          <div style="font-size:13px;font-weight:500">{{ n.title }}</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:3px">{{ n.sub }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-weight:600;font-size:14px;margin-bottom:14px">Audit Log</div>
+      <table>
+        <thead><tr><th>User</th><th>Action</th><th>Module</th><th>Time</th></tr></thead>
+        <tbody>
+        {% for a in audit %}
+        <tr>
+          <td>{{ a.user }}</td>
+          <td>{{ a.action[:30] }}{% if a.action|length > 30 %}…{% endif %}</td>
+          <td>{{ a.module }}</td>
+          <td style="font-size:11px">{{ a.ts[:16] }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

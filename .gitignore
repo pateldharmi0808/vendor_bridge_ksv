@@ -1,0 +1,63 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.env
+.venv/
+
+# Database files
+*.db
+*.sqlite3
+
+# Flask instance folder
+instance/
+
+# PyCharm
+.idea/
+
+# VS Code
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Coverage
+.coverage
+htmlcov/
+
+# Packages
+*.egg-info/
+dist/
+build/
+
+# Pytest
+.pytest_cache/
+
+# Mypy
+.mypy_cache/
+
+# Byte-compiled / optimized / DLL files
+*.pyo
+*.pyd
+
+# Local environment files
+.env.local
+.env.*
+
+# Static analysis
+.coverage
+.pytest_cache/
+
+# Ignore secrets
+secrets.yaml
+
+# Optional: ignore migration files if using Alembic
+# migrations/

@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block topbar_title %}Request for Quotation{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-title">Request for Quotation</div><div class="page-sub">Manage and create RFQs</div></div>
+  <button class="btn btn-primary" onclick="openModal('rfq-modal')">+ Create RFQ</button>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:20px">
+  <div class="metric-card"><div class="metric-label">Active</div><div class="metric-value" style="color:var(--blue)">{{ rfqs | selectattr('status','equalto','Active') | list | length }}</div></div>
+  <div class="metric-card"><div class="metric-label">Closing Today</div><div class="metric-value" style="color:var(--amber)">{{ rfqs | selectattr('status','equalto','Closing') | list | length }}</div></div>
+  <div class="metric-card"><div class="metric-label">Responses</div><div class="metric-value" style="color:var(--green)">{{ rfqs | sum(attribute='responses') }}</div></div>
+  <div class="metric-card"><div class="metric-label">Awarded</div><div class="metric-value" style="color:var(--text3)">{{ rfqs | selectattr('status','equalto','Awarded') | list | length }}</div></div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>RFQ ID</th><th>Title</th><th>Category</th><th>Deadline</th><th>Vendors</th><th>Responses</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for r in rfqs %}
+      <tr>
+        <td><span class="name">{{ r.rfq_id }}</span></td>
+        <td>{{ r.title }}</td>
+        <td>{{ r.category }}</td>
+        <td>{{ r.deadline }}</td>
+        <td>{{ r.vendors_cnt }}</td>
+        <td>{{ r.responses }}</td>
+        <td>
+          {% if r.status=='Active' %}<span class="badge badge-blue">Active</span>
+          {% elif r.status=='Closing' %}<span class="badge badge-amber">Closing</span>
+          {% elif r.status=='Awarded' %}<span class="badge badge-green">Awarded</span>
+          {% else %}<span class="badge badge-gray">{{ r.status }}</span>{% endif %}
+        </td>
+        <td>
+          {% if r.status in ['Active','Closing'] %}
+          <a href="/compare" class="btn btn-outline btn-sm">Compare</a>
+          {% else %}
+          <button class="btn btn-outline btn-sm">View</button>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block modals %}
+<div class="modal-overlay" id="modal-rfq-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Create New RFQ</div>
+      <a class="close-btn" onclick="closeModal('rfq-modal')">×</a>
+    </div>
+    <form method="post">
+      <div class="form-group"><label>RFQ Title</label><input name="title" type="text" placeholder="e.g. Annual IT Equipment Supply" required></div>
+      <div class="grid grid-2">
+        <div class="form-group"><label>Category</label><select name="category"><option>IT & Technology</option><option>Office Supplies</option><option>Infrastructure</option><option>Services</option><option>Furniture</option></select></div>
+        <div class="form-group"><label>Deadline</label><input name="deadline" type="date" required></div>
+        <div class="form-group"><label>Quantity</label><input name="quantity" type="number" placeholder="e.g. 100"></div>
+        <div class="form-group"><label>Budget (₹)</label><input name="budget" type="number" placeholder="e.g. 500000"></div>
+      </div>
+      <div class="form-group"><label>Product / Service Details</label><textarea name="details" placeholder="Describe the items or services required..."></textarea></div>
+      <div class="action-row">
+        <button class="btn btn-primary" type="submit">Create RFQ</button>
+        <button class="btn btn-outline" type="button" onclick="closeModal('rfq-modal')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

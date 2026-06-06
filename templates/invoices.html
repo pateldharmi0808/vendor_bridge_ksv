@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block topbar_title %}Invoices{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-title">Invoices</div><div class="page-sub">Generate, print, and email invoices</div></div>
+  <button class="btn btn-primary" onclick="openModal('invoice-modal')">+ Generate Invoice</button>
+</div>
+
+<div class="grid grid-2">
+  <div>
+    <div class="table-wrap card" style="padding:0">
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border)"><span style="font-weight:600;font-size:14px">Recent Invoices</span></div>
+      <table>
+        <thead><tr><th>Invoice #</th><th>PO Ref</th><th>Vendor</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for inv in invoices %}
+        <tr style="cursor:pointer" onclick="showPreview({{ loop.index0 }})">
+          <td><span class="name">{{ inv.inv_number }}</span></td>
+          <td>{{ inv.po_number }}</td>
+          <td>{{ inv.vendor_name }}</td>
+          <td>₹{{ "{:,.0f}".format(inv.po_amount) }}</td>
+          <td>
+            {% if inv.status=='Paid' %}<span class="badge badge-green">Paid</span>
+            {% elif inv.status=='Sent' %}<span class="badge badge-blue">Sent</span>
+            {% elif inv.status=='Pending' %}<span class="badge badge-amber">Pending</span>
+            {% else %}<span class="badge badge-gray">{{ inv.status }}</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    {% if preview %}
+    <div class="card" id="invoice-preview">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px">
+        <div>
+          <div style="font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--blue)">⬡ VendorBridge</div>
+          <div style="font-size:11px;color:var(--text3)">INVOICE</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:600">{{ preview.inv_number }}</div>
+          <div style="font-size:12px;color:var(--text3)">{{ preview.inv_date }}</div>
+        </div>
+      </div>
+      <div class="grid grid-2" style="margin-bottom:14px">
+        <div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:4px">BILL TO</div>
+          <div style="font-weight:500;font-size:13px">{{ preview.vendor_name }}</div>
+          <div style="font-size:12px;color:var(--text2)">Due: {{ preview.due_date }}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:4px">PO REFERENCE</div>
+          <div style="font-weight:500;font-size:13px">{{ preview.po_number }}</div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:flex-end"><div style="min-width:200px">
+        {% set subtotal = preview.po_amount %}
+        {% set tax = subtotal * preview.tax_rate / 100 %}
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0"><span style="color:var(--text3)">Subtotal</span><span>₹{{ "{:,.0f}".format(subtotal) }}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0"><span style="color:var(--text3)">GST ({{ preview.tax_rate }}%)</span><span>₹{{ "{:,.0f}".format(tax) }}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:14px;font-weight:600;padding:6px 0;border-top:1px solid var(--border);margin-top:4px"><span>Total</span><span style="color:var(--blue)">₹{{ "{:,.0f}".format(subtotal + tax) }}</span></div>
+      </div></div>
+      <div class="divider"></div>
+      <div class="action-row">
+        <button class="btn btn-primary btn-sm">↓ Download PDF</button>
+        <button class="btn btn-outline btn-sm">🖨 Print</button>
+        <button class="btn btn-outline btn-sm">✉ Email</button>
+      </div>
+    </div>
+    {% else %}
+    <div class="card" style="text-align:center;padding:40px;color:var(--text3)">
+      <div style="font-size:36px;margin-bottom:12px">◈</div>
+      <div>No invoices yet. Generate one to preview.</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block modals %}
+<div class="modal-overlay" id="modal-invoice-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Generate Invoice</div>
+      <a class="close-btn" onclick="closeModal('invoice-modal')">×</a>
+    </div>
+    <form method="post">
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label>Purchase Order</label>
+          <select name="po_id" required>
+            {% for po in pos %}<option value="{{ po.id }}">{{ po.po_number }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group"><label>Invoice Date</label><input name="inv_date" type="date" required></div>
+        <div class="form-group"><label>Due Date</label><input name="due_date" type="date"></div>
+        <div class="form-group"><label>Tax Rate (%)</label><input name="tax_rate" type="number" value="18"></div>
+      </div>
+      <div class="form-group"><label>Notes</label><textarea name="notes" placeholder="Payment instructions or notes..."></textarea></div>
+      <div class="action-row">
+        <button class="btn btn-primary" type="submit">Generate Invoice</button>
+        <button class="btn btn-outline" type="button" onclick="closeModal('invoice-modal')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

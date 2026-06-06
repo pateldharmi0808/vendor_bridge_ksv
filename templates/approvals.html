@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block topbar_title %}Approval Workflow{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Approval Workflow</div>
+    <div class="page-sub">{{ approvals | selectattr('status','equalto','Pending') | list | length }} items awaiting review</div>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div>
+    <div class="card" style="margin-bottom:16px">
+      <div style="font-weight:600;font-size:14px;margin-bottom:14px">Pending Approvals</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        {% for a in approvals %}
+        {% if a.status == 'Pending' %}
+        <div class="card-sm" style="cursor:pointer;border:1px solid var(--blue)" onclick="selectApproval({{ a.id }}, '{{ a.ref_label }}', '{{ a.vendor }}', {{ a.amount }})">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div style="font-weight:500;font-size:13px">{{ a.ref_label.split('·')[0].strip() }}</div>
+              <div style="font-size:12px;color:var(--text3)">{{ a.category }} · {{ a.vendor }}</div>
+            </div>
+            <span class="badge badge-amber">Pending</span>
+          </div>
+          <div style="margin-top:8px;font-size:13px;color:var(--blue)">₹{{ "{:,.0f}".format(a.amount) }}</div>
+        </div>
+        {% endif %}
+        {% endfor %}
+
+        {% for a in approvals %}
+        {% if a.status != 'Pending' %}
+        <div class="card-sm" style="opacity:0.6">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div style="font-weight:500;font-size:13px">{{ a.ref_label.split('·')[0].strip() }}</div>
+              <div style="font-size:12px;color:var(--text3)">{{ a.vendor }}</div>
+            </div>
+            {% if a.status=='Approved' %}<span class="badge badge-green">Approved</span>
+            {% else %}<span class="badge badge-red">Rejected</span>{% endif %}
+          </div>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card" id="approval-detail">
+      <div style="font-weight:600;font-size:14px;margin-bottom:14px" id="detail-title">Select an item to review</div>
+      <div class="grid grid-2" style="margin-bottom:14px">
+        <div class="card-sm"><div style="font-size:11px;color:var(--text3)">Vendor</div><div style="font-weight:500;margin-top:4px" id="detail-vendor">—</div></div>
+        <div class="card-sm"><div style="font-size:11px;color:var(--text3)">Amount</div><div style="font-weight:500;color:var(--blue);margin-top:4px" id="detail-amount">—</div></div>
+      </div>
+      <form method="post" id="approval-form">
+        <input type="hidden" name="approval_id" id="approval-id" value="">
+        <div class="form-group"><label>Remarks</label><textarea name="remarks" placeholder="Add approval remarks or rejection reason..."></textarea></div>
+        <div class="action-row">
+          <button class="btn btn-success" type="submit" name="action" value="approve" id="approve-btn" disabled>✓ Approve</button>
+          <button class="btn btn-danger" type="submit" name="action" value="reject" id="reject-btn" disabled>✗ Reject</button>
+          <a href="/purchase_orders" class="btn btn-outline">Generate PO →</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function selectApproval(id, label, vendor, amount) {
+  document.getElementById('detail-title').textContent = 'Review: ' + label.split('·')[0].trim();
+  document.getElementById('detail-vendor').textContent = vendor;
+  document.getElementById('detail-amount').textContent = '₹' + amount.toLocaleString('en-IN');
+  document.getElementById('approval-id').value = id;
+  document.getElementById('approve-btn').disabled = false;
+  document.getElementById('reject-btn').disabled = false;
+  document.querySelectorAll('#approval-list .card-sm').forEach(c => c.style.border = '1px solid var(--border)');
+}
+</script>
+{% endblock %}

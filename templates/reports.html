@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block topbar_title %}Reports & Analytics{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-title">Reports & Analytics</div><div class="page-sub">Procurement insights from your data</div></div>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:20px">
+  <div class="metric-card"><div class="metric-label">Total Spend</div><div class="metric-value" style="color:var(--blue);font-size:20px">₹{{ "{:,.0f}".format(metrics.total_spend) }}</div><div class="metric-change">{{ metrics.total_orders }} total orders</div></div>
+  <div class="metric-card"><div class="metric-label">Avg PO Value</div><div class="metric-value" style="color:var(--green);font-size:20px">₹{{ "{:,.0f}".format(metrics.avg_po) }}</div><div class="metric-change">Across all POs</div></div>
+  <div class="metric-card"><div class="metric-label">Total Orders</div><div class="metric-value" style="color:var(--text);font-size:20px">{{ metrics.total_orders }}</div><div class="metric-change">{{ metrics.delivered }} delivered</div></div>
+  <div class="metric-card"><div class="metric-label">Delivery Rate</div><div class="metric-value" style="color:var(--green);font-size:20px">{{ metrics.on_time_pct }}%</div><div class="metric-change">Orders delivered</div></div>
+</div>
+
+<div class="grid grid-2">
+  <div class="card">
+    <div style="font-weight:600;font-size:14px;margin-bottom:14px">Vendor Performance</div>
+    {% if vendors %}
+    <table>
+      <thead><tr><th>Vendor</th><th>Orders</th><th>Rating</th><th>Spend</th></tr></thead>
+      <tbody>
+      {% for v in vendors %}
+      <tr>
+        <td class="name">{{ v.name }}</td>
+        <td>{{ v.orders }}</td>
+        <td>⭐ {{ v.rating }}</td>
+        <td>₹{{ "{:,.0f}".format(v.spend) }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div style="text-align:center;padding:40px 0;color:var(--text3)">
+      <div style="font-size:32px;margin-bottom:10px">◈</div>
+      <div style="font-size:14px">No vendors registered yet</div>
+      <div style="font-size:12px;margin-top:4px">Register vendors and create POs to see performance data</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div style="font-weight:600;font-size:14px;margin-bottom:14px">Spending by Category</div>
+    {% if cat_spend %}
+    <div style="display:flex;flex-direction:column;gap:10px">
+      {% set colors = ['blue','green','amber','purple','red','teal'] %}
+      {% set max_spend = cat_spend[0].total if cat_spend else 1 %}
+      {% for cat in cat_spend %}
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px">
+          <span>{{ cat.category or 'Uncategorized' }}</span>
+          <span style="color:var(--{{ colors[loop.index0 % colors|length] }})">₹{{ "{:,.0f}".format(cat.total) }}</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:{{ (cat.total / max_spend * 100) | int }}%;background:var(--{{ colors[loop.index0 % colors|length] }})"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="text-align:center;padding:40px 0;color:var(--text3)">
+      <div style="font-size:32px;margin-bottom:10px">↑</div>
+      <div style="font-size:14px">No spending data yet</div>
+      <div style="font-size:12px;margin-top:4px">Create RFQs and purchase orders to track spending</div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

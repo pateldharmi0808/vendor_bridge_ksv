@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block topbar_title %}Vendor Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="page-title">Vendor Management</div>
+    <div class="page-sub">{{ counts.total_vendors }} vendors registered</div>
+  </div>
+  <button class="btn btn-primary" onclick="openModal('vendor-modal')">+ Register Vendor</button>
+</div>
+
+<div class="grid grid-4" style="margin-bottom:20px">
+  <div class="metric-card"><div class="metric-label">Total Vendors</div><div class="metric-value" style="color:var(--text)">{{ counts.total_vendors }}</div></div>
+  <div class="metric-card"><div class="metric-label">Active</div><div class="metric-value" style="color:var(--green)">{{ vendors | selectattr('status','equalto','Active') | list | length }}</div></div>
+  <div class="metric-card"><div class="metric-label">Pending Approval</div><div class="metric-value" style="color:var(--amber)">{{ vendors | selectattr('status','equalto','Pending') | list | length }}</div></div>
+  <div class="metric-card"><div class="metric-label">Blacklisted</div><div class="metric-value" style="color:var(--red)">{{ vendors | selectattr('status','equalto','Blacklisted') | list | length }}</div></div>
+</div>
+
+<div class="card">
+  <form method="get" style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+    <div class="search-bar" style="max-width:280px">
+      <span>🔍</span>
+      <input type="text" name="q" value="{{ search }}" placeholder="Search vendors...">
+    </div>
+    <select name="cat" style="width:auto;padding:8px 12px">
+      <option value="">All Categories</option>
+      {% for c in ['IT & Technology','Office Supplies','Infrastructure','Services'] %}
+      <option {% if cat==c %}selected{% endif %}>{{ c }}</option>
+      {% endfor %}
+    </select>
+    <select name="status" style="width:auto;padding:8px 12px">
+      <option value="">All Status</option>
+      {% for s in ['Active','Pending','Blacklisted'] %}
+      <option {% if status==s %}selected{% endif %}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-outline btn-sm" type="submit">Filter</button>
+  </form>
+  {% if vendors %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Vendor Name</th><th>Category</th><th>GST Number</th><th>Contact</th><th>Rating</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for v in vendors %}
+      <tr>
+        <td><div class="name">{{ v.name }}</div><div style="font-size:11px;color:var(--text3)">{{ v.city }}</div></td>
+        <td>{{ v.category }}</td>
+        <td>{{ v.gst }}</td>
+        <td>{{ v.email }}</td>
+        <td>⭐ {{ v.rating }}</td>
+        <td>
+          {% if v.status=='Active' %}<span class="badge badge-green">Active</span>
+          {% elif v.status=='Pending' %}<span class="badge badge-amber">Pending</span>
+          {% elif v.status=='Blacklisted' %}<span class="badge badge-red">Blacklisted</span>
+          {% else %}<span class="badge badge-gray">{{ v.status }}</span>{% endif %}
+        </td>
+        <td><button class="btn btn-outline btn-sm" onclick="showVendor({
+          'id':{{ v.id }}, 'name':'{{ v.name|e }}', 'category':'{{ v.category|e }}',
+          'gst':'{{ v.gst|e }}', 'email':'{{ v.email|e }}', 'phone':'{{ v.phone|e }}',
+          'city':'{{ v.city|e }}', 'address':'{{ v.address|e }}',
+          'rating':{{ v.rating or 0 }}, 'status':'{{ v.status|e }}',
+          'created':'{{ v.created|e }}'
+        })">View</button></td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:50px 0;color:var(--text3)">
+    <div style="font-size:36px;margin-bottom:12px">◈</div>
+    <div style="font-size:15px;font-weight:500;color:var(--text)">No vendors registered yet</div>
+    <div style="font-size:13px;margin-top:6px">Click "+ Register Vendor" to add your first vendor</div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block modals %}
+<!-- Register New Vendor Modal -->
+<div class="modal-overlay" id="modal-vendor-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Register New Vendor</div>
+      <a class="close-btn" onclick="closeModal('vendor-modal')">×</a>
+    </div>
+    <form method="post">
+      <div class="grid grid-2">
+        <div class="form-group"><label>Company Name</label><input name="name" type="text" placeholder="e.g. TechSupply Co." required></div>
+        <div class="form-group"><label>Category</label><select name="category"><option>IT & Technology</option><option>Office Supplies</option><option>Infrastructure</option><option>Services</option></select></div>
+        <div class="form-group"><label>GST Number</label><input name="gst" type="text" placeholder="27AABCT1234A1Z5"></div>
+        <div class="form-group"><label>Contact Email</label><input name="email" type="email" placeholder="vendor@company.com"></div>
+        <div class="form-group"><label>Phone</label><input name="phone" type="tel" placeholder="+91 98765 43210"></div>
+        <div class="form-group"><label>City / State</label><input name="city" type="text" placeholder="Mumbai, MH"></div>
+      </div>
+      <div class="form-group"><label>Address</label><textarea name="address" placeholder="Full address..."></textarea></div>
+      <div class="action-row">
+        <button class="btn btn-primary" type="submit">Register Vendor</button>
+        <button class="btn btn-outline" type="button" onclick="closeModal('vendor-modal')">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- View Vendor Detail Modal -->
+<div class="modal-overlay" id="modal-vendor-detail">
+  <div class="modal" style="width:600px">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="avatar" id="vd-avatar" style="width:44px;height:44px;font-size:16px;border-radius:12px"></div>
+        <div>
+          <div class="modal-title" id="vd-name"></div>
+          <div style="font-size:12px;color:var(--text3)" id="vd-city-sub"></div>
+        </div>
+      </div>
+      <a class="close-btn" onclick="closeModal('vendor-detail')">×</a>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap">
+      <span class="badge" id="vd-status-badge"></span>
+      <span class="badge badge-blue" id="vd-category-badge"></span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px">
+      <div class="card-sm">
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">📧 Email</div>
+        <div style="font-size:13px;color:var(--text);word-break:break-all" id="vd-email"></div>
+      </div>
+      <div class="card-sm">
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">📞 Phone</div>
+        <div style="font-size:13px;color:var(--text)" id="vd-phone"></div>
+      </div>
+      <div class="card-sm">
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">🏷️ GST Number</div>
+        <div style="font-size:13px;color:var(--text);font-family:'Space Grotesk',monospace;letter-spacing:0.5px" id="vd-gst"></div>
+      </div>
+      <div class="card-sm">
+        <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">⭐ Rating</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-size:22px;font-weight:700;color:var(--amber);font-family:'Space Grotesk',sans-serif" id="vd-rating"></span>
+          <div id="vd-stars" style="display:flex;gap:2px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-sm" style="margin-bottom:18px">
+      <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px">📍 Address</div>
+      <div style="font-size:13px;color:var(--text);line-height:1.6" id="vd-address"></div>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:11px;color:var(--text3)" id="vd-created"></div>
+      <div class="action-row">
+        <a class="btn btn-outline btn-sm" id="vd-email-link">✉ Send Email</a>
+        <button class="btn btn-outline btn-sm" onclick="closeModal('vendor-detail')">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function showVendor(v) {
+  // Avatar initials
+  const parts = v.name.split(' ');
+  const initials = parts.length >= 2 ? parts[0][0] + parts[1][0] : v.name.substring(0,2);
+  document.getElementById('vd-avatar').textContent = initials.toUpperCase();
+
+  // Basic info
+  document.getElementById('vd-name').textContent = v.name;
+  document.getElementById('vd-city-sub').textContent = v.city || 'No location';
+  document.getElementById('vd-email').textContent = v.email || '—';
+  document.getElementById('vd-phone').textContent = v.phone || '—';
+  document.getElementById('vd-gst').textContent = v.gst || '—';
+  document.getElementById('vd-address').textContent = v.address || 'No address provided';
+  document.getElementById('vd-rating').textContent = v.rating || '0.0';
+  document.getElementById('vd-created').textContent = v.created ? 'Registered: ' + v.created.split(' ')[0] : '';
+
+  // Email link
+  const emailLink = document.getElementById('vd-email-link');
+  if (v.email) {
+    emailLink.href = 'mailto:' + v.email;
+    emailLink.style.display = '';
+  } else {
+    emailLink.style.display = 'none';
+  }
+
+  // Stars
+  const starsEl = document.getElementById('vd-stars');
+  const rating = parseFloat(v.rating) || 0;
+  let starsHTML = '';
+  for (let i = 1; i <= 5; i++) {
+    if (i <= Math.floor(rating)) starsHTML += '<span style="color:var(--amber);font-size:14px">★</span>';
+    else if (i - 0.5 <= rating) starsHTML += '<span style="color:var(--amber);font-size:14px">★</span>';
+    else starsHTML += '<span style="color:var(--text3);font-size:14px">★</span>';
+  }
+  starsEl.innerHTML = starsHTML;
+
+  // Status badge
+  const statusBadge = document.getElementById('vd-status-badge');
+  const statusMap = { Active: 'badge-green', Pending: 'badge-amber', Blacklisted: 'badge-red' };
+  statusBadge.className = 'badge ' + (statusMap[v.status] || 'badge-gray');
+  statusBadge.textContent = v.status;
+
+  // Category badge
+  document.getElementById('vd-category-badge').textContent = v.category || 'Uncategorized';
+
+  // Avatar color
+  const colorMap = { Active: 'var(--green3)', Pending: 'var(--amber3)', Blacklisted: 'var(--red3)' };
+  const textColorMap = { Active: 'var(--green)', Pending: 'var(--amber)', Blacklisted: 'var(--red)' };
+  document.getElementById('vd-avatar').style.background = colorMap[v.status] || 'var(--blue3)';
+  document.getElementById('vd-avatar').style.color = textColorMap[v.status] || 'var(--blue)';
+
+  openModal('vendor-detail');
+}
+</script>
+{% endblock %}

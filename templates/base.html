@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VendorBridge ERP</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0f1117;--bg2:#161b27;--bg3:#1e2535;--bg4:#252d3f;
+--border:#2a3347;--border2:#374155;
+--text:#e8edf5;--text2:#8b96a8;--text3:#5a6378;
+--blue:#4f8ef7;--blue2:#3a7ae8;--blue3:#1a3a7a;
+--green:#36c98e;--green3:#0d4a30;
+--amber:#f5a623;--amber3:#4a3000;
+--red:#e85c5c;--red3:#4a1515;
+--purple:#9b6cf7;--purple3:#2d1a5a;
+--teal:#22d3c5;
+--radius:10px;--radius2:14px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+.app{display:flex;flex:1;min-height:100vh}
+.sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.logo-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--blue);letter-spacing:-0.3px}
+.logo-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.nav{flex:1;padding:12px 10px;overflow-y:auto}
+.nav-section{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:8px 8px 6px;margin-top:8px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--text2);transition:all 0.15s;margin-bottom:2px;text-decoration:none}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--blue3);color:var(--blue)}
+.nav-icon{font-size:16px;width:18px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--blue);color:#fff;font-size:10px;padding:2px 6px;border-radius:10px;font-weight:600}
+.sidebar-footer{padding:14px 10px;border-top:1px solid var(--border)}
+.user-card{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--blue3);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--blue);flex-shrink:0}
+.user-name{font-size:13px;font-weight:500;color:var(--text)}
+.user-role{font-size:11px;color:var(--text3)}
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.icon-btn{width:34px;height:34px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:16px;transition:all 0.15s}
+.content{padding:24px;flex:1}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:18px}
+.card-sm{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.grid{display:grid;gap:16px}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+.grid-3{grid-template-columns:repeat(3,1fr)}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.metric-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius2);padding:16px 18px}
+.metric-label{font-size:12px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+.metric-value{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;margin:6px 0 4px}
+.metric-change{font-size:12px;color:var(--text3)}
+.metric-change.up{color:var(--green)}
+.metric-change.down{color:var(--red)}
+.metric-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px}
+.mi-blue{background:var(--blue3);color:var(--blue)}
+.mi-green{background:var(--green3);color:var(--green)}
+.mi-amber{background:var(--amber3);color:var(--amber)}
+.mi-purple{background:var(--purple3);color:var(--purple)}
+.mi-red{background:var(--red3);color:var(--red)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s;font-family:'DM Sans',sans-serif;text-decoration:none}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--blue2)}
+.btn-outline{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-outline:hover{background:var(--bg3);color:var(--text)}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-danger{background:var(--red3);color:var(--red);border:1px solid var(--red)}
+.btn-success{background:var(--green3);color:var(--green);border:1px solid var(--green)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-blue{background:var(--blue3);color:var(--blue)}
+.badge-green{background:var(--green3);color:var(--green)}
+.badge-amber{background:var(--amber3);color:var(--amber)}
+.badge-red{background:var(--red3);color:var(--red)}
+.badge-purple{background:var(--purple3);color:var(--purple)}
+.badge-gray{background:var(--bg4);color:var(--text2)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+td{padding:12px 14px;font-size:13px;border-bottom:1px solid var(--border);color:var(--text2)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3);color:var(--text)}
+td .name{color:var(--text);font-weight:500}
+.form-group{margin-bottom:14px}
+label{display:block;font-size:12px;font-weight:500;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.4px}
+input,select,textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;transition:border 0.15s;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:80px}
+select option{background:var(--bg3)}
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.page-title{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:600}
+.page-sub{font-size:13px;color:var(--text3);margin-top:3px}
+.divider{height:1px;background:var(--border);margin:18px 0}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block}
+.dot-green{background:var(--green)}
+.dot-amber{background:var(--amber)}
+.dot-red{background:var(--red)}
+.dot-blue{background:var(--blue)}
+.search-bar{display:flex;align-items:center;gap:10px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 12px;flex:1;max-width:320px}
+.search-bar input{background:transparent;border:none;padding:0;width:100%;font-size:13px}
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:14px;position:relative;padding-bottom:18px}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.tl-line{position:absolute;left:4px;top:14px;bottom:0;width:1px;background:var(--border)}
+.tl-item:last-child .tl-line{display:none}
+.tl-text{font-size:13px;color:var(--text2)}
+.tl-time{font-size:11px;color:var(--text3);margin-top:3px}
+.comparison-table th{background:var(--bg3)}
+.comparison-table .lowest{background:var(--green3);color:var(--green);font-weight:600}
+.progress-bar{height:6px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;background:var(--blue)}
+.action-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.alert{padding:10px 16px;border-radius:8px;font-size:13px;margin-bottom:16px}
+.alert-success{background:var(--green3);color:var(--green);border:1px solid var(--green)}
+.alert-danger{background:var(--red3);color:var(--red);border:1px solid var(--red)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:24px;width:520px;max-width:90vw;max-height:85vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.modal-title{font-family:'Space Grotesk',sans-serif;font-size:16px;font-weight:600}
+.close-btn{width:28px;height:28px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:18px;text-decoration:none}
+@media(max-width:768px){
+.sidebar{width:56px}
+.logo-title,.logo-sub,.nav-section,.nav-item span,.user-name,.user-role{display:none}
+.main{margin-left:56px}
+.grid-4{grid-template-columns:repeat(2,1fr)}
+.grid-3{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-title">⬡ VendorBridge</div>
+    <div class="logo-sub">Procurement ERP</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Main</div>
+    <a class="nav-item {% if page=='dashboard' %}active{% endif %}" href="/">
+      <span class="nav-icon">⊞</span><span>Dashboard</span></a>
+    <a class="nav-item {% if page=='vendors' %}active{% endif %}" href="/vendors">
+      <span class="nav-icon">◈</span><span>Vendors</span></a>
+    <div class="nav-section">Procurement</div>
+    <a class="nav-item {% if page=='rfq' %}active{% endif %}" href="/rfq">
+      <span class="nav-icon">◷</span><span>RFQ</span>
+      {% if counts.active_rfqs %}<span class="nav-badge">{{ counts.active_rfqs }}</span>{% endif %}
+    </a>
+    <a class="nav-item {% if page=='quotations' %}active{% endif %}" href="/quotations">
+      <span class="nav-icon">❑</span><span>Quotations</span></a>
+    <a class="nav-item {% if page=='compare' %}active{% endif %}" href="/compare">
+      <span class="nav-icon">⊟</span><span>Compare</span></a>
+    <div class="nav-section">Approval</div>
+    <a class="nav-item {% if page=='approvals' %}active{% endif %}" href="/approvals">
+      <span class="nav-icon">✓</span><span>Approvals</span>
+      {% if counts.pending_approvals %}<span class="nav-badge">{{ counts.pending_approvals }}</span>{% endif %}
+    </a>
+    <a class="nav-item {% if page=='purchase_orders' %}active{% endif %}" href="/purchase_orders">
+      <span class="nav-icon">◻</span><span>Purchase Orders</span></a>
+    <a class="nav-item {% if page=='invoices' %}active{% endif %}" href="/invoices">
+      <span class="nav-icon">◈</span><span>Invoices</span></a>
+    <div class="nav-section">Insights</div>
+    <a class="nav-item {% if page=='logs' %}active{% endif %}" href="/logs">
+      <span class="nav-icon">≡</span><span>Activity Logs</span></a>
+    <a class="nav-item {% if page=='reports' %}active{% endif %}" href="/reports">
+      <span class="nav-icon">↑</span><span>Reports</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">{{ session.get('user_name','U')[0] }}{{ session.get('user_name','U').split(' ')[-1][0] if ' ' in session.get('user_name','U') else '' }}</div>
+      <div style="flex:1;min-width:0"><div class="user-name">{{ session.get('user_name','User') }}</div><div class="user-role">Procurement Officer</div></div>
+    </div>
+    <a href="/logout" class="nav-item" style="margin-top:6px;color:var(--red);font-size:12px"><span class="nav-icon">⏻</span><span>Log Out</span></a>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title">{% block topbar_title %}VendorBridge{% endblock %}</div>
+    <div class="topbar-right">
+      <div class="icon-btn" title="Notifications">🔔</div>
+      <a href="/logout" class="icon-btn" title="Log Out" style="text-decoration:none">⏻</a>
+    </div>
+  </div>
+  <div class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="alert alert-{{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </div>
+</main>
+</div>
+{% block modals %}{% endblock %}
+<script>
+function openModal(id){document.getElementById('modal-'+id).classList.add('open')}
+function closeModal(id){document.getElementById('modal-'+id).classList.remove('open')}
+document.querySelectorAll('.modal-overlay').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open')}));
+</script>
+</body>
+</html>

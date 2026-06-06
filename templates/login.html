@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log In — VendorBridge</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⬡</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0f1117; --bg2: #161b27; --bg3: #1e2535; --bg4: #252d3f;
+      --border: #2a3347; --blue: #4f8ef7; --blue2: #3a7ae8;
+      --green: #36c98e; --amber: #f5a623; --red: #e85c5c;
+      --text: #e8edf5; --text2: #8b96a8; --text3: #5a6378;
+    }
+
+    html, body { height: 100%; }
+
+    body {
+      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      overflow: hidden;
+    }
+
+    /* ───── LEFT DECORATIVE PANEL ───── */
+    .deco-panel {
+      position: relative;
+      width: 50%;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0a0e1a 0%, #111830 40%, #162044 70%, #0f1117 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 3rem;
+      overflow: hidden;
+    }
+
+    /* Animated floating shapes */
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.08;
+      animation: floatShape 20s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .shape--1 {
+      width: 340px; height: 340px;
+      background: var(--blue);
+      top: -60px; left: -80px;
+      animation-duration: 22s;
+    }
+    .shape--2 {
+      width: 260px; height: 260px;
+      background: var(--green);
+      bottom: 10%; right: -40px;
+      animation-duration: 18s;
+      animation-delay: -4s;
+    }
+    .shape--3 {
+      width: 180px; height: 180px;
+      background: var(--amber);
+      top: 40%; left: 15%;
+      animation-duration: 25s;
+      animation-delay: -8s;
+    }
+    .shape--4 {
+      width: 120px; height: 120px;
+      background: var(--blue2);
+      bottom: 20%; left: 10%;
+      animation-duration: 16s;
+      animation-delay: -2s;
+      border-radius: 30%;
+    }
+    .shape--5 {
+      width: 90px; height: 90px;
+      background: var(--green);
+      top: 15%; right: 20%;
+      animation-duration: 19s;
+      animation-delay: -6s;
+      border-radius: 40%;
+    }
+    .shape--hex {
+      width: 200px; height: 200px;
+      background: transparent;
+      border: 2px solid rgba(79, 142, 247, 0.12);
+      top: 20%; right: 10%;
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      border-radius: 0;
+      opacity: 1;
+      animation: rotateHex 30s linear infinite;
+    }
+
+    @keyframes floatShape {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25%      { transform: translate(30px, -40px) scale(1.05); }
+      50%      { transform: translate(-20px, 20px) scale(0.95); }
+      75%      { transform: translate(15px, 35px) scale(1.02); }
+    }
+    @keyframes rotateHex {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* Grid lines background */
+    .deco-panel::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(79,142,247,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(79,142,247,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+    }
+
+    .deco-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      max-width: 440px;
+      animation: fadeSlideUp 0.8s ease-out both;
+    }
+
+    .deco-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 1rem;
+      text-decoration: none;
+      display: inline-block;
+      transition: opacity 0.3s;
+    }
+    .deco-logo:hover { opacity: 0.85; }
+    .deco-logo span { color: var(--blue); margin-right: 0.4rem; font-size: 2.4rem; }
+
+    .deco-tagline {
+      font-size: 1.1rem;
+      color: var(--text2);
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+      font-weight: 300;
+    }
+
+    .deco-features {
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      text-align: left;
+    }
+    .deco-feature {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.85rem 1.2rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(79,142,247,0.08);
+      border-radius: 12px;
+      backdrop-filter: blur(6px);
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .deco-feature:hover {
+      transform: translateX(6px);
+      border-color: rgba(79,142,247,0.2);
+    }
+    .deco-feature-icon {
+      width: 38px; height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .deco-feature-icon--blue   { background: rgba(79,142,247,0.12); }
+    .deco-feature-icon--green  { background: rgba(54,201,142,0.12); }
+    .deco-feature-icon--amber  { background: rgba(245,166,35,0.12); }
+    .deco-feature-text h4 {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 0.15rem;
+    }
+    .deco-feature-text p {
+      font-size: 0.78rem;
+      color: var(--text3);
+      line-height: 1.4;
+    }
+
+    /* ───── RIGHT FORM PANEL ───── */
+    .form-panel {
+      width: 50%;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 2rem;
+      background: var(--bg);
+      position: relative;
+      overflow-y: auto;
+    }
+
+    .form-wrapper {
+      width: 100%;
+      max-width: 420px;
+      animation: fadeSlideUp 0.8s ease-out 0.15s both;
+    }
+
+    /* Flash messages */
+    .flash-msg {
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      animation: fadeSlideDown 0.4s ease-out;
+      border: 1px solid;
+    }
+    .flash-success {
+      background: rgba(54,201,142,0.08);
+      border-color: rgba(54,201,142,0.2);
+      color: var(--green);
+    }
+    .flash-error, .flash-danger {
+      background: rgba(232,92,92,0.08);
+      border-color: rgba(232,92,92,0.2);
+      color: var(--red);
+    }
+    .flash-warning {
+      background: rgba(245,166,35,0.08);
+      border-color: rgba(245,166,35,0.2);
+      color: var(--amber);
+    }
+    .flash-info {
+      background: rgba(79,142,247,0.08);
+      border-color: rgba(79,142,247,0.2);
+      color: var(--blue);
+    }
+
+    .form-heading {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+    }
+    .form-subheading {
+      color: var(--text2);
+      font-size: 0.95rem;
+      margin-bottom: 2rem;
+      font-weight: 300;
+    }
+
+    /* Input groups */
+    .input-group {
+      position: relative;
+      margin-bottom: 1.25rem;
+    }
+    .input-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text2);
+      margin-bottom: 0.45rem;
+      letter-spacing: 0.02em;
+    }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text3);
+      font-size: 1rem;
+      pointer-events: none;
+      transition: color 0.3s;
+      display: flex;
+      align-items: center;
+    }
+    .input-wrap input {
+      width: 100%;
+      padding: 0.8rem 1rem 0.8rem 2.75rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--bg2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+    }
+    .input-wrap input::placeholder {
+      color: var(--text3);
+      font-weight: 300;
+    }
+    .input-wrap input:hover {
+      border-color: #3a4560;
+    }
+    .input-wrap input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(79,142,247,0.1);
+      background: var(--bg3);
+    }
+    .input-wrap input:focus ~ .input-icon,
+    .input-wrap input:focus + .input-icon { color: var(--blue); }
+    /* For the icon that comes before input via DOM order, we use JS instead */
+
+    .toggle-pw {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--text3);
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      transition: color 0.3s;
+    }
+    .toggle-pw:hover { color: var(--text2); }
+
+    /* Checkbox row */
+    .form-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+      font-size: 0.85rem;
+    }
+    .checkbox-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      color: var(--text2);
+    }
+    .checkbox-wrap input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 18px; height: 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 5px;
+      background: var(--bg2);
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.3s, background 0.3s;
+      flex-shrink: 0;
+    }
+    .checkbox-wrap input[type="checkbox"]:checked {
+      background: var(--blue);
+      border-color: var(--blue);
+    }
+    .checkbox-wrap input[type="checkbox"]:checked::after {
+      content: '';
+      position: absolute;
+      left: 5px; top: 2px;
+      width: 5px; height: 9px;
+      border: solid #fff;
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+    .forgot-link {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    .forgot-link:hover { color: var(--blue2); }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%;
+      padding: 0.85rem;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(135deg, var(--blue) 0%, var(--blue2) 100%);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.3s;
+      letter-spacing: 0.02em;
+    }
+    .btn-submit::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .btn-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(79,142,247,0.3);
+    }
+    .btn-submit:hover::before { opacity: 1; }
+    .btn-submit:active { transform: translateY(0); }
+
+    .btn-submit .btn-text { position: relative; z-index: 1; }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      margin: 1.5rem 0;
+      gap: 1rem;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .divider span {
+      font-size: 0.8rem;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* Bottom link */
+    .form-footer {
+      text-align: center;
+      margin-top: 1.75rem;
+      font-size: 0.9rem;
+      color: var(--text2);
+    }
+    .form-footer a {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s;
+    }
+    .form-footer a:hover { color: #6ea4ff; }
+
+    /* Animations */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ───── RESPONSIVE ───── */
+    @media (max-width: 900px) {
+      .deco-panel { display: none; }
+      .form-panel { width: 100%; }
+    }
+    @media (max-width: 480px) {
+      .form-panel { padding: 2rem 1.25rem; }
+      .form-heading { font-size: 1.5rem; }
+    }
+
+    /* Subtle glow on form panel */
+    .form-panel::before {
+      content: '';
+      position: absolute;
+      top: -100px; right: -100px;
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(79,142,247,0.05) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    /* Mobile logo */
+    .mobile-logo {
+      display: none;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+    .mobile-logo span { color: var(--blue); margin-right: 0.3rem; }
+    @media (max-width: 900px) {
+      .mobile-logo { display: block; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ───── LEFT PANEL ───── -->
+  <div class="deco-panel">
+    <div class="shape shape--1"></div>
+    <div class="shape shape--2"></div>
+    <div class="shape shape--3"></div>
+    <div class="shape shape--4"></div>
+    <div class="shape shape--5"></div>
+    <div class="shape shape--hex"></div>
+
+    <div class="deco-content">
+      <a href="/" class="deco-logo"><span>⬡</span>VendorBridge</a>
+      <p class="deco-tagline">
+        The intelligent ERP platform that connects vendors, streamlines procurement, and powers smarter business decisions.
+      </p>
+
+      <div class="deco-features">
+        <div class="deco-feature">
+          <div class="deco-feature-icon deco-feature-icon--blue">📊</div>
+          <div class="deco-feature-text">
+            <h4>Real-Time Analytics</h4>
+            <p>Live dashboards with actionable insights across your supply chain.</p>
+          </div>
+        </div>
+        <div class="deco-feature">
+          <div class="deco-feature-icon deco-feature-icon--green">🔗</div>
+          <div class="deco-feature-text">
+            <h4>Seamless Integration</h4>
+            <p>Connect with 200+ tools and automate your vendor workflows.</p>
+          </div>
+        </div>
+        <div class="deco-feature">
+          <div class="deco-feature-icon deco-feature-icon--amber">🛡️</div>
+          <div class="deco-feature-text">
+            <h4>Enterprise Security</h4>
+            <p>Bank-grade encryption and compliance built into every layer.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───── RIGHT PANEL ───── -->
+  <div class="form-panel">
+    <div class="form-wrapper">
+      <a href="/" class="mobile-logo"><span>⬡</span>VendorBridge</a>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, msg in messages %}
+          <div class="flash-msg flash-{{ category }}">{{ msg }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      <h1 class="form-heading">Welcome Back</h1>
+      <p class="form-subheading">Log in to your account</p>
+
+      <form method="POST" action="/login" novalidate>
+        <div class="input-group">
+          <label for="email">Email Address</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            </span>
+            <input type="email" id="email" name="email" placeholder="you@company.com" required autocomplete="email">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="toggle-pw" data-target="password" aria-label="Toggle password visibility">
+              <svg class="eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-options">
+          <label class="checkbox-wrap">
+            <input type="checkbox" name="remember">
+            <span>Remember me</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-submit">
+          <span class="btn-text">Log In</span>
+        </button>
+      </form>
+
+      <p class="form-footer">
+        Don't have an account? <a href="/signup">Sign Up</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    /* ── Password Toggle ── */
+    document.querySelectorAll('.toggle-pw').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.target);
+        const isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        btn.querySelector('.eye-open').style.display = isPassword ? 'none' : 'block';
+        btn.querySelector('.eye-closed').style.display = isPassword ? 'block' : 'none';
+      });
+    });
+
+    /* ── Focus colour for input icons ── */
+    document.querySelectorAll('.input-wrap input').forEach(input => {
+      const icon = input.closest('.input-wrap').querySelector('.input-icon');
+      input.addEventListener('focus', () => icon.style.color = '#4f8ef7');
+      input.addEventListener('blur',  () => icon.style.color = '');
+    });
+
+    /* ── Auto-dismiss flash messages ── */
+    document.querySelectorAll('.flash-msg').forEach(el => {
+      setTimeout(() => {
+        el.style.transition = 'opacity 0.4s, transform 0.4s';
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-8px)';
+        setTimeout(() => el.remove(), 400);
+      }, 5000);
+    });
+  </script>
+</body>
+</html>

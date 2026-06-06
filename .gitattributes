@@ -1,0 +1,20 @@
+# Set default behavior to automatically normalize line endings.
+* text=auto
+
+# Declare files that are always binary and should not be modified.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+
+# Ensure shell scripts use LF line endings.
+*.sh text eol=lf
+
+# Python files should be normalized too.
+*.py text
+
+# Prevent merge conflicts in lockfiles and config files where possible.
+package-lock.json merge=union
+poetry.lock merge=union

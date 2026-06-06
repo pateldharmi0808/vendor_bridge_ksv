@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block topbar_title %}Vendor Quotations{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div><div class="page-title">Vendor Quotations</div><div class="page-sub">Review and manage vendor submissions</div></div>
+</div>
+
+{% for rfq_label, data in rfq_groups.items() %}
+<div class="card" style="margin-bottom:16px;{% if loop.first %}border:1px solid var(--blue3){% endif %}">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+    <div>
+      <div style="font-weight:600;font-size:14px">{{ rfq_label }} — {{ data.title }}</div>
+    </div>
+    <span class="badge badge-blue">{{ data.quotes | length }} Quotes</span>
+  </div>
+  <table>
+    <thead><tr><th>Vendor</th><th>Unit Price</th><th>Total</th><th>Delivery (days)</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for q in data.quotes %}
+    <tr>
+      <td class="name">{{ q.vendor_name }}</td>
+      <td {% if loop.first %}style="color:var(--green)"{% endif %}>₹{{ "{:,.0f}".format(q.unit_price) }}</td>
+      <td>₹{{ "{:,.0f}".format(q.total_price) }}</td>
+      <td>{{ q.delivery_days }}</td>
+      <td>
+        {% if q.status=='Submitted' %}<span class="badge badge-green">Submitted</span>
+        {% else %}<span class="badge badge-amber">Draft</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div style="margin-top:12px">
+    <a href="/compare" class="btn btn-primary btn-sm">Compare Quotations →</a>
+  </div>
+</div>
+{% endfor %}
+
+{% if not rfq_groups %}
+<div class="card" style="text-align:center;padding:40px;color:var(--text3);margin-bottom:16px">
+  <div style="font-size:32px;margin-bottom:10px">❑</div>
+  <div style="font-size:14px">No quotations submitted yet</div>
+  <div style="font-size:12px;margin-top:4px">Submit a quotation using the form below</div>
+</div>
+{% endif %}
+
+<div class="card">
+  <div style="font-weight:600;font-size:14px;margin-bottom:14px">Submit Quotation (Vendor View)</div>
+  <form method="post">
+    <div class="grid grid-2">
+      <div>
+        <div class="form-group">
+          <label>RFQ Reference</label>
+          <select name="rfq_id" required>
+            <option value="" disabled selected>Select an RFQ</option>
+            {% for r in rfqs %}<option value="{{ r.id }}">{{ r.rfq_id }} — {{ r.title }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Vendor</label>
+          <select name="vendor_id" required>
+            <option value="" disabled selected>Select a vendor</option>
+            {% for v in vendors_list %}<option value="{{ v.id }}">{{ v.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="form-group"><label>Unit Price (₹)</label><input name="unit_price" type="number" step="0.01" placeholder="0.00" required></div>
+        <div class="form-group"><label>Total Price (₹)</label><input name="total_price" type="number" step="0.01" placeholder="0.00" required></div>
+      </div>
+      <div>
+        <div class="form-group"><label>Delivery Timeline (days)</label><input name="delivery_days" type="number" placeholder="e.g. 14"></div>
+        <div class="form-group"><label>Validity (days)</label><input name="validity_days" type="number" placeholder="e.g. 30"></div>
+        <div class="form-group"><label>Notes / Terms</label><textarea name="notes" placeholder="Add any terms, conditions, or comments..."></textarea></div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" type="submit" name="submit">Submit Quotation</button>
+      <button class="btn btn-outline" type="submit" name="draft">Save as Draft</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
